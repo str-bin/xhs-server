@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API 测试页面</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    h1 { color: #333; text-align: center; }
+    h2 { color: #555; margin-top: 30px; border-bottom: 2px solid #007aff; padding-bottom: 10px; }
+    .api-card {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .api-card h3 {
+      margin: 0 0 15px 0;
+      color: #007aff;
+      font-size: 16px;
+    }
+    .api-card .method {
+      display: inline-block;
+      background: #28a745;
+      color: white;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      margin-right: 8px;
+    }
+    .api-card .method.post { background: #007aff; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label {
+      display: block;
+      margin-bottom: 4px;
+      font-weight: 500;
+      color: #555;
+    }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    .form-group textarea { min-height: 60px; resize: vertical; }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+      outline: none;
+      border-color: #007aff;
+    }
+    .btn {
+      background: #007aff;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn:hover { background: #0056b3; }
+    .btn:disabled { background: #ccc; cursor: not-allowed; }
+    .response {
+      margin-top: 15px;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 4px;
+      border: 1px solid #e9ecef;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .response pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      font-size: 13px;
+    }
+    .loading { color: #666; font-style: italic; }
+    .error { color: #dc3545; }
+    .success { color: #28a745; }
+    .section { margin-bottom: 40px; }
+  </style>
+</head>
+<body>
+  <h1>🚀 API 测试页面</h1>
+
+  <div class="section">
+    <h2>内容创作</h2>
+
+    <div class="api-card">
+      <h3><span class="method post">POST</span> /api/title - 生成爆款标题</h3>
+      <div class="form-group">
+        <label>关键词</label>
+        <input type="text" id="title-keyword" placeholder="输入关键词">
+      </div>
+      <button class="btn" onclick="testApi('/api/title', { keyword: getValue('title-keyword') }, 'title-result')">测试</button>
+      <div id="title-result" class="response" style="display:none"></div>
+    </div>
+
+    <div class="api-card">
+      <h3><span class="method post">POST</span> /api/content - 生成爆款文案</h3>
+      <div class="form-group">
+        <label>关键词</label>
+        <input type="text" id="content-keyword" placeholder="输入关键词">
+      </div>
+      <div class="form-group">
+        <label>平台</label>
+        <select id="content-platform">
+          <option value="xiaohongshu">小红书</option>
+          <option value="douyin">抖音</option>
+          <option value="weibo">微博</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>风格</label>
+        <select id="content-style">
+          <option value="default">默认</option>
+          <option value="funny">幽默</option>
+          <option value="professional">专业</option>
+        </select>
+      </div>
+      <button class="btn" onclick="testApi('/api/content', { keyword: getValue('content-keyword'), platform: getValue('content-platform'), style: getValue('content-style') }, 'content-result')">测试</button>
+      <div id="content-result" class="response" style="display:none"></div>
+    </div>
+
+    <div class="api-card">
+      <h3><span class="method post">POST</span> /api/rewrite - 爆款改写</h3>
+      <div class="form-group">
+        <label>内容</label>
+        <textarea id="rewrite-content" placeholder="输入要改写的内容"></textarea>
+      </div>
+      <div class="form-group">
+        <label>平台</label>
+        <select id="rewrite-platform">
+          <option value="xiaohongshu">小红书</option>
+          <option value="douyin">抖音</option>
+          <option value="weibo">微博</option>
+        </select>
+      </div>
+      <button class="btn" onclick="testApi('/api/rewrite', { content: getValue('rewrite-content'), platform: getValue('rewrite-platform') }, 'rewrite-result')">测试</button>
+      <div id="rewrite-result" class="response" style="display:none"></div>
+    </div>
+
+    <div class="api-card">
+      <h3><span class="method post">POST</span> /api/viral-writing - 爆款写作（5段式）</h3>
+      <div class="form-group">
+        <label>主题</label>
+        <input type="text" id="viral-topic" placeholder="输入主题，如：工作焦虑">
+      </div>
+      <div class="form-group">
+        <label>分类</label>
+        <select id="viral-category">
+          <option value="职场">职场</option>
+          <option value="情感">情感</option>
+          <option value="成长">成长</option>
+          <option value="生活方式">生活方式</option>
+        </select>
+      </div>
+      <button class="btn" onclick="testApi('/api/viral-writing', { topic: getValue('viral-topic'), category: getValue('viral-category') }, 'viral-result')">测试</button>
+      <div id="viral-result" class="response" style="display:none"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>热点分析</h2>
+
+    <div class="api-card">
+      <h3><span class="method post">POST</span> /api/hot-search - 热门搜索分析</h3>
+      <div class="form-group">
+        <label>关键词（多个用逗号分隔）</label>
+        <input type="text" id="hot-search-keywords" placeholder="输入关键词">
+      </div>
+      <button class="btn" onclick="testApi('/api/hot-search', { keywords: getValue('hot-search-keywords').split(',') }, 'hot-search-result')">测试</button>
+      <div id="hot-search-result" class="response" style="display:none"></div>
+    </div>
+
+    <div class="api-card">
+      <h3><span class="method post">POST</span> /api/topic - 话题推荐</h3>
+      <div class="form-group">
+        <label>话题</label>
+        <input type="text" id="topic-topic" placeholder="输入话题">
+      </div>
+      <button class="btn" onclick="testApi('/api/topic', { topic: getValue('topic-topic') }, 'topic-result')">测试</button>
+      <div id="topic-result" class="response" style="display:none"></div>
+    </div>
+
+    <div class="api-card">
+      <h3><span class="method post">POST</span> /api/douyin-hot - 抖音热榜</h3>
+      <div class="form-group">
+        <label>数据</label>
+        <textarea id="douyin-hot-data" placeholder="输入抖音热榜数据"></textarea>
+      </div>
+      <button class="btn" onclick="testApi('/api/douyin-hot', { data: getValue('douyin-hot-data') }, 'douyin-hot-result')">测试</button>
+      <div id="douyin-hot-result" class="response" style="display:none"></div>
+    </div>
+
+    <div class="api-card">
+      <h3><span class="method post">POST</span> /api/analyze-account - 分析同行</h3>
+      <div class="form-group">
+        <label>数据</label>
+        <textarea id="analyze-account-data" placeholder="输入同行数据"></textarea>
+      </div>
+      <button class="btn" onclick="testApi('/api/analyze-account', { data: getValue('analyze-account-data') }, 'analyze-account-result')">测试</button>
+      <div id="analyze-account-result" class="response" style="display:none"></div>
+    </div>
+
+    <div class="api-card">
+      <h3><span class="method post">POST</span> /api/diagnose - 笔记诊断</h3>
+      <div class="form-group">
+        <label>标题</label>
+        <input type="text" id="diagnose-title" placeholder="输入标题">
+      </div>
+      <div class="form-group">
+        <label>内容</label>
+        <textarea id="diagnose-content" placeholder="输入内容"></textarea>
+      </div>
+      <div class="form-group">
+        <label>标签（多个用逗号分隔）</label>
+        <input type="text" id="diagnose-tags" placeholder="如：美食,探店">
+      </div>
+      <button class="btn" onclick="testApi('/api/diagnose', { title: getValue('diagnose-title'), content: getValue('diagnose-content'), tags: getValue('diagnose-tags').split(',') }, 'diagnose-result')">测试</button>
+      <div id="diagnose-result" class="response" style="display:none"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>效率工具</h2>
+
+    <div class="api-card">
+      <h3><span class="method post">POST</span> /api/sensitive - 敏感词检测</h3>
+      <div class="form-group">
+        <label>内容</label>
+        <textarea id="sensitive-content" placeholder="输入要检测的内容"></textarea>
+      </div>
+      <button class="btn" onclick="testApi('/api/sensitive', { content: getValue('sensitive-content') }, 'sensitive-result')">测试</button>
+      <div id="sensitive-result" class="response" style="display:none"></div>
+    </div>
+
+    <div class="api-card">
+      <h3><span class="method post">POST</span> /api/private-card - 私域卡片</h3>
+      <div class="form-group">
+        <label>姓名</label>
+        <input type="text" id="private-card-name" placeholder="输入姓名">
+      </div>
+      <div class="form-group">
+        <label>微信号</label>
+        <input type="text" id="private-card-wechat" placeholder="输入微信号">
+      </div>
+      <div class="form-group">
+        <label>价值描述</label>
+        <input type="text" id="private-card-value" placeholder="输入价值描述">
+      </div>
+      <button class="btn" onclick="testApi('/api/private-card', { name: getValue('private-card-name'), wechat: getValue('private-card-wechat'), value: getValue('private-card-value') }, 'private-card-result')">测试</button>
+      <div id="private-card-result" class="response" style="display:none"></div>
+    </div>
+
+    <div class="api-card">
+      <h3><span class="method post">POST</span> /api/screenshot-clone - 截图克隆</h3>
+      <div class="form-group">
+        <label>描述</label>
+        <textarea id="screenshot-clone-description" placeholder="输入截图描述"></textarea>
+      </div>
+      <div class="form-group">
+        <label>目标</label>
+        <input type="text" id="screenshot-clone-target" placeholder="输入目标">
+      </div>
+      <button class="btn" onclick="testApi('/api/screenshot-clone', { description: getValue('screenshot-clone-description'), target: getValue('screenshot-clone-target') }, 'screenshot-clone-result')">测试</button>
+      <div id="screenshot-clone-result" class="response" style="display:none"></div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = 'http://localhost:3456';
+
+    function getValue(id) {
+      const el = document.getElementById(id);
+      return el ? el.value : '';
+    }
+
+    async function testApi(endpoint, data, resultId) {
+      const resultEl = document.getElementById(resultId);
+      resultEl.style.display = 'block';
+      resultEl.innerHTML = '<span class="loading">加载中...</span>';
+      resultEl.className = 'response';
+
+      try {
+        const response = await fetch(API_BASE + endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+        resultEl.innerHTML = '<pre>' + JSON.stringify(result, null, 2) + '</pre>';
+
+        if (response.ok && result.success) {
+          resultEl.className = 'response success';
+        } else {
+          resultEl.className = 'response error';
+        }
+      } catch (error) {
+        resultEl.innerHTML = '<span class="error">请求失败: ' + error.message + '</span>';
+        resultEl.className = 'response error';
+      }
+    }
+  </script>
+</body>
+</html>
